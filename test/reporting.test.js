@@ -193,23 +193,27 @@ test("widget distinguishes input and completion, reads older files, and cycles i
   f.other(); // Older extension file: no waiting field.
   const waitingPath = f.other({ pid: 44, pane: "888", pending: false, waiting: true });
   f.emit("before_agent_start");
-  assert.equal(widgetLine(f), "◉ watch : [ctrl+`] ⏳ 1 ✓ 1");
+  assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ⏳ 1 ✓ 1");
   for (const [key, pane] of [
     ["\x1b[39;5u", "888"],
     ["\x07", "777"],
     ["\x1b[39;6u", "888"],
     ["\x1b[27;5;39~", "777"],
-    ["\x1b[96;5u", "888"],
-    ["\x1b[27;5;96~", "777"],
+
   ]) {
     assert.deepEqual(f.press(key), { consume: true });
     assert.deepEqual(f.calls.at(-1), ["kitty", ["@", "--to", "unix:/tmp/kitty-test.sock", "focus-window", "--match", `id:${pane}`]]);
   }
+  const navigationCalls = f.calls.length;
+  for (const key of ["\x1b[96;5u", "\x1b[96;6u", "\x1b[27;5;96~"]) {
+    assert.equal(f.press(key), undefined, "Ctrl+` must reach code-block copying even with navigable peers");
+  }
+  assert.equal(f.calls.length, navigationCalls, "Ctrl+` must not issue Kitty commands");
   assert.equal(f.press("x"), undefined);
   assert.equal(JSON.parse(readFileSync(waitingPath)).waiting, true, "navigation never changes another session's file");
   rmSync(waitingPath);
   f.emit("before_agent_start");
-  assert.equal(widgetLine(f), "◉ watch : [ctrl+`] ✓ 1");
+  assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ✓ 1");
 });
 
 test("multiple input requests use a separate count without double counting completions", async t => {
@@ -218,7 +222,7 @@ test("multiple input requests use a separate count without double counting compl
   f.other({ waiting: true });
   f.other({ pane: "888", pid: 44, pending: false, waiting: true });
   f.emit("ui_prompt_start");
-  assert.equal(widgetLine(f), "◉ watch : [ctrl+`] ⏳ 2");
+  assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ⏳ 2");
 });
 
 test("Kitty and ext groups stay separate", async t => {
@@ -227,7 +231,7 @@ test("Kitty and ext groups stay separate", async t => {
   f.other({ pending: true });
   f.other({ pid: 44, pane: null, focusCheck: false, pending: false, waiting: true });
   f.emit("before_agent_start");
-  assert.equal(widgetLine(f), "◉ watch : [ctrl+`] ✓ 1 [ext] ⏳ 1");
+  assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ✓ 1 [ext] ⏳ 1");
 });
 
 test("ext peers count without a shortcut, and older records count as ext", async t => {

@@ -16,8 +16,8 @@ async function command(file, args, cwd) {
   } catch { return ""; }
 }
 
-// Ctrl+' remains a legacy alias. Ctrl+` is the current hint.
-const NAVIGATION_INPUT = /^(?:\x07|\x1b\[27;5;39~|\x1b\[39;6u|\x1b\[39;5u|\x1b\[27;5;96~|\x1b\[96;5u|\x1b\[96;6u)$/;
+// Ctrl+' navigates. Leave Ctrl+` available for code-block copying.
+const NAVIGATION_INPUT = /^(?:\x07|\x1b\[27;5;39~|\x1b\[39;6u|\x1b\[39;5u)$/;
 
 // Runtime state, not user configuration. Keep the existing location for upgrades.
 export function stateDirectory(home, env = {}, platform = process.platform) {

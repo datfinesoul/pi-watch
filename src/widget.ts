@@ -64,7 +64,7 @@ export function renderWatchLine(style: WatchStyler | null, summary: WatchSummary
     kitty.input > 0 || ext.input > 0 ? "accent" :
     "dim";
   const segments: Segment[] = [];
-  if (showShortcut) segments.push({ text: "[ctrl+`]", color: "dim" });
+  if (showShortcut) segments.push({ text: "[ctrl+']", color: "dim" });
   if (kitty.input > 0) segments.push({ text: `⏳ ${kitty.input}`, color: "accent", bold: true });
   if (kitty.done > 0) segments.push({ text: `✓ ${kitty.done}`, color: "success", bold: true });
   if (ext.input > 0 || ext.done > 0) {

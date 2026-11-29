@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWatchWidget, renderWatchLine, watchStyler } from "../src/widget.ts";
 
-const hint = "[ctrl+`]";
+const hint = "[ctrl+']";
 const summary = ({ kitty = [0, 0], ext = [0, 0], shortcut = kitty[0] + kitty[1] > 0 } = {}) => ({
   kitty: { input: kitty[0], done: kitty[1] },
   ext: { input: ext[0], done: ext[1] },
