@@ -134,7 +134,7 @@ For local installations, substitute `/path/to/pi-watch`. Run `/reload` in affect
 
 Press **Ctrl+'** inside a participating Pi session to focus the next Kitty pane that needs attention. Input requests precede unseen completions. Repeated presses cycle through all listed Kitty panes.
 
-The extension accepts the legacy BEL and Kitty-protocol CSI forms of Ctrl+'. It does not consume Ctrl+\`, which remains available for code-block copying. It consumes the shortcut only when this session can navigate and the Kitty group needs attention. Ext sessions do not appear in the cycle. Ordinary keys pass through. The shortcut is local to Pi, not a global operating-system shortcut. Navigation failures leave markers unchanged.
+The extension accepts the legacy BEL and Kitty-protocol CSI forms of Ctrl+'. Caps Lock and Num Lock do not block it. It does not consume Ctrl+\`, which remains available for code-block copying. It consumes the shortcut only when this session can navigate and the Kitty group needs attention. Ext sessions do not appear in the cycle. Ordinary keys pass through. The shortcut is local to Pi, not a global operating-system shortcut. Navigation failures leave markers unchanged.
 
 ## How it works
 

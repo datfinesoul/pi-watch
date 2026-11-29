@@ -17,7 +17,24 @@ async function command(file, args, cwd) {
 }
 
 // Ctrl+' navigates. Leave Ctrl+` available for code-block copying.
-const NAVIGATION_INPUT = /^(?:\x07|\x1b\[27;5;39~|\x1b\[39;6u|\x1b\[39;5u)$/;
+// Kitty adds Caps Lock and Num Lock to the modifier field and reports release events,
+// so the field is parsed instead of compared against a fixed string.
+const KITTY_NAVIGATION = /^\x1b\[39(?::\d+(?::\d+)?)?;(\d+)(?::(\d))?u$/; // key[:alternates];mods[:event]u
+const XTERM_NAVIGATION = /^\x1b\[27;(\d+);39~$/; // 27;mods;key~
+const NAVIGATION_MODIFIERS = 1 | 4; // Shift and Ctrl. Alt, Super, Hyper, and Meta stay out.
+const LOCK_MODIFIERS = 64 | 128; // Caps Lock and Num Lock.
+
+/** Classify raw terminal input as a Ctrl+' press, repeat, or release event. */
+export function navigationInput(data) {
+  if (data === "\x07") return "press";
+  const match = KITTY_NAVIGATION.exec(data) ?? XTERM_NAVIGATION.exec(data);
+  if (!match) return undefined;
+  const modifiers = Number(match[1]) - 1;
+  if ((modifiers & ~(NAVIGATION_MODIFIERS | LOCK_MODIFIERS)) !== 0) return undefined;
+  if ((modifiers & 4) === 0) return undefined;
+  const event = match[2];
+  return event === "3" ? "release" : event === "2" ? "repeat" : "press";
+}
 
 // Runtime state, not user configuration. Keep the existing location for upgrades.
 export function stateDirectory(home, env = {}, platform = process.platform) {
@@ -71,11 +88,15 @@ export function registerReporting(pi, {
       if (typeof unsubscribeKeys === "function") unsubscribeKeys();
       ui = ctx.ui;
       unsubscribeKeys = ui.onTerminalInput?.(data => {
-        if (!NAVIGATION_INPUT.test(data)) return;
+        const action = navigationInput(data);
+        if (!action) return;
         if (!id || !navigable || !others.length) return;
-        const target = others[rotation % others.length];
-        rotation = (rotation + 1) % others.length;
-        void runCommand("kitty", ["@", "--to", endpoint, "focus-window", "--match", `id:${target.pane}`], cwd);
+        // A release never navigates, so one press moves the focus once.
+        if (action !== "release") {
+          const target = others[rotation % others.length];
+          rotation = (rotation + 1) % others.length;
+          void runCommand("kitty", ["@", "--to", endpoint, "focus-window", "--match", `id:${target.pane}`], cwd);
+        }
         return { consume: true };
       });
     }
