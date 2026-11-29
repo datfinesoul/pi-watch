@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-11-29
+
+### Fixed
+
+- Keep Ctrl+' navigation working while Caps Lock or Num Lock is on. Parse the Kitty modifier field for lock bits instead of comparing the input against a fixed string. Consume release events without navigating. Update the shortcut check in `docs/kitty-security-checks.md`.
+
 ## [0.7.1] - 2026-11-29
 
 ### Fixed

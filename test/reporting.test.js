@@ -199,7 +199,6 @@ test("widget distinguishes input and completion, reads older files, and cycles i
     ["\x07", "777"],
     ["\x1b[39;6u", "888"],
     ["\x1b[27;5;39~", "777"],
-
   ]) {
     assert.deepEqual(f.press(key), { consume: true });
     assert.deepEqual(f.calls.at(-1), ["kitty", ["@", "--to", "unix:/tmp/kitty-test.sock", "focus-window", "--match", `id:${pane}`]]);
@@ -214,6 +213,37 @@ test("widget distinguishes input and completion, reads older files, and cycles i
   rmSync(waitingPath);
   f.emit("before_agent_start");
   assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ✓ 1");
+});
+
+test("Ctrl+' navigation accepts lock modifiers and never navigates on release", async t => {
+  const f = fixture(t);
+  await f.start();
+  f.other({ pid: 44, pane: "888", pending: false, waiting: true });
+  f.emit("before_agent_start");
+  assert.equal(widgetLine(f), "◉ watch : [ctrl+'] ⏳ 1");
+
+  // The Kitty keyboard protocol adds Caps Lock (64) and Num Lock (128) to the modifier field.
+  for (const key of [
+    "\x1b[39;5u",
+    "\x1b[39;69u",
+    "\x1b[39;133u",
+    "\x1b[39;197u",
+    "\x1b[39;133:1u",
+    "\x1b[39;133:2u",
+    "\x1b[39:34;133u",
+  ]) {
+    const before = f.calls.length;
+    assert.deepEqual(f.press(key), { consume: true }, `${JSON.stringify(key)} is consumed`);
+    assert.equal(f.calls.length, before + 1, `${JSON.stringify(key)} navigates`);
+  }
+
+  const before = f.calls.length;
+  assert.deepEqual(f.press("\x1b[39;133:3u"), { consume: true }, "a release is consumed");
+  assert.equal(f.calls.length, before, "a release never navigates");
+
+  for (const key of ["\x1b[39;3u", "\x1b[39;7u", "\x1b[39;135u", "\x1b[39;5~", "\x1b[96;133u"]) {
+    assert.equal(f.press(key), undefined, `${JSON.stringify(key)} passes through`);
+  }
 });
 
 test("multiple input requests use a separate count without double counting completions", async t => {
