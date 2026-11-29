@@ -1,15 +1,15 @@
 # Pi Watch
 
-This project contains an extension-only Pi notifier for completion and input waiting across Kitty panes and external sessions on macOS and Linux. Follow the control plane's extension-only module standard. Keep Pi wiring in `extensions/watch/index.ts`, extension logic in root `src/`, and Node tests in root `test/`. Do not restore the retired native app or app IPC.
+This project contains an extension-only Pi notifier for completion and input waiting across Kitty panes and external sessions on macOS and Linux. Follow the control plane's extension-only module standard. Keep Pi wiring in `extensions/watch/index.ts`, extension logic in root `src/`, and Node tests in root `test/`.
 
 ## Product direction
 
-- Show separate Kitty and ext counts for input requests and unseen completions in an in-terminal widget. Green means a focus-checked Kitty completion. Orange means an ext-only completion. Green wins when both groups have completions. Keep Ctrl+\` pane switching, keep Ctrl+' as an alias, and prioritize input requests.
+- Show separate Kitty and ext counts for input requests and unseen completions in an in-terminal widget. Green means a focus-checked Kitty completion. Orange means an ext-only completion. Green wins when both groups have completions. Prioritize input requests when navigating panes.
 - Show peer counts without navigation. Gate only the shortcut hint and key handling on navigation capability.
 - Use `agent_settled` for final completion and native `ui_prompt_start` / `ui_prompt_end` events for input waiting. Do not infer status from transcripts, tool names, CPU usage, or file timestamps.
 - Keep agent activity, completion acknowledgment, and input waiting independent. Visiting a focus-checked pane can acknowledge completion but must not clear an open dialog.
 - Share only protocol version, process ID, completion and input flags, focus-check flag, and Kitty pane ID through private runtime files. Do not collect responses, transcripts, prompts, question text, answers, thinking, tool arguments, tool output, credentials, titles, or project paths.
-- Retain the existing XDG runtime-state location. It is not a configuration layer. Do not add a background service, network listener, app IPC, or model calls.
+- Retain the existing XDG runtime-state location. It is not a configuration layer.
 - Use the inherited Kitty Unix socket for fixed pane-navigation commands. Do not change Kitty configuration automatically. Cross-instance Kitty navigation is not supported.
 - Existing Pi processes must load the extension before accurate status is available. Do not install extensions globally without explicit user authorization.
 
@@ -19,8 +19,7 @@ This project contains an extension-only Pi notifier for completion and input wai
 - Keep shared conventions consistent across the project. Report deviations rather than silently changing the standard.
 - Run `npm test` and `npm run pack:check` before reporting completion. Use `PI_CODING_AGENT_ENTRY` for installed-Pi loader and UI-event tests without model requests.
 - Reload each participating Pi session after extension changes. Use the README's manual Pi checklist for widget and pane-navigation behavior.
-- Keep one package version per feature branch. Runtime-state protocol versions remain independent.
-- Do not stop a running retired app or remove installed app bundles without a specific user request. Document manual removal instead.
+- Keep runtime-state protocol versions independent of the package version.
 - Report checks that fail or cannot run, including the reason. Do not claim unrun checks passed.
 
 ## Safety

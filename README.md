@@ -61,14 +61,14 @@ Load Pi Watch in each Pi session you want to monitor. Use macOS or Linux. Kitty 
 A small line appears above the editor when other sessions need attention:
 
 ```text
-◉ watch : [ctrl+`] ⏳ 1 ✓ 1 [ext] ⏳ 2 ✓ 3 ───────────
+◉ watch : [ctrl+'] ⏳ 1 ✓ 1 [ext] ⏳ 2 ✓ 3 ───────────
 ```
 
 The widget counts other sessions only. Pi Watch adds a session to the Kitty group after a successful focus check. Sessions without one form the `[ext]` group. This includes sessions outside Kitty, Kitty sessions without an endpoint, and sessions whose focus query fails. `⏳` counts input requests and `✓` counts completions. Empty groups are omitted. The widget disappears when neither group has a count. It does not take focus, open dialogs, or issue desktop notifications.
 
 The leading `◉` is green when the Kitty group has a completion and orange when only the `[ext]` group has one. Green wins when both groups have completions. It is accent-colored when at least one group has input and neither group has a completion. The `⏳` counts render in the accent color. The Kitty `✓` count renders in the success color. The `[ext]` `✓` count renders in the warning color. The `[ext]` label is dim. A dim rule fills the remaining width. On a narrow terminal, the line truncates to the available width.
 
-The ``[ctrl+`]`` hint appears only when the Kitty group needs attention and this session can navigate. Ctrl+\` focuses the next Kitty pane that needs attention. Ctrl+' remains an alias. The hint disappears when the Kitty group is empty.
+The `[ctrl+']` hint appears only when the Kitty group needs attention and this session can navigate. Ctrl+' focuses the next Kitty pane that needs attention. The hint disappears when the Kitty group is empty.
 
 - **Needs input:** A blocking extension dialog remains open, including a question from `pi-questions`. Visiting that pane does not answer the question. The marker remains until the dialog closes.
 - **Done:** An agent run settled and nobody inspected it yet. This does not imply task success. A Kitty completion clears on a new run or a sampled focus change. An ext completion clears on a new run or session exit.
@@ -132,9 +132,9 @@ For local installations, substitute `/path/to/pi-watch`. Run `/reload` in affect
 
 ## Keyboard shortcut
 
-Press **Ctrl+\`** inside a participating Pi session to focus the next Kitty pane that needs attention. Ctrl+' remains an alias. Input requests precede unseen completions. Repeated presses cycle through all listed Kitty panes.
+Press **Ctrl+'** inside a participating Pi session to focus the next Kitty pane that needs attention. Input requests precede unseen completions. Repeated presses cycle through all listed Kitty panes.
 
-The extension accepts Ctrl+\` and Ctrl+'. It also accepts the legacy BEL and Kitty-protocol CSI forms of Ctrl+'. It consumes the shortcut only when this session can navigate and the Kitty group needs attention. Ext sessions do not appear in the cycle. Ordinary keys pass through. The shortcut is local to Pi, not a global operating-system shortcut. Navigation failures leave markers unchanged.
+The extension accepts the legacy BEL and Kitty-protocol CSI forms of Ctrl+'. It does not consume Ctrl+\`, which remains available for code-block copying. It consumes the shortcut only when this session can navigate and the Kitty group needs attention. Ext sessions do not appear in the cycle. Ordinary keys pass through. The shortcut is local to Pi, not a global operating-system shortcut. Navigation failures leave markers unchanged.
 
 ## How it works
 
@@ -179,8 +179,8 @@ Use two Pi sessions in the same Kitty instance. Add one session outside Kitty, o
 
 - [ ] A completed Kitty run appears green in the other session.
 - [ ] An open `pi-questions` dialog appears under the Kitty group.
-- [ ] Ctrl+\` cycles through waiting and completed Kitty panes without submitting an answer. Ctrl+' still works.
-- [ ] Sessions without a working focus check appear under `[ext]`. An ext-only completion turns the circle orange and hides the Ctrl+\` hint.
+- [ ] Ctrl+' cycles through waiting and completed Kitty panes without submitting an answer. Ctrl+\` still copies code blocks.
+- [ ] Sessions without a working focus check appear under `[ext]`. An ext-only completion turns the circle orange and hides the Ctrl+' hint.
 - [ ] Answering or cancelling clears input waiting. A resumed run becomes done only after final settlement.
 - [ ] Visiting a completed Kitty pane clears completion. Visiting a question leaves input waiting active.
 - [ ] An ext completion clears on a new run or session exit, not on a visit.
